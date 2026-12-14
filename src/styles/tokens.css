@@ -1,0 +1,30 @@
+:root {
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+  --font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+
+  /* Dynamic atmospheric tokens overridden continuously by SkyPalette in App.tsx */
+  --text-primary: rgba(22, 26, 34, 0.92);
+  --text-secondary: rgba(38, 46, 60, 0.66);
+  --text-muted: rgba(54, 64, 80, 0.46);
+  --glass-bg: rgba(255, 255, 255, 0.58);
+  --glass-border: rgba(24, 32, 48, 0.09);
+  --glass-hover: rgba(255, 255, 255, 0.82);
+  --bg-solid: #f4f1ea;
+  --sheet-bg: rgba(252, 251, 248, 0.86);
+  --sheet-surface: rgba(255, 255, 255, 0.68);
+  --sheet-border: rgba(24, 32, 48, 0.1);
+  --active-phase-color: #2f82c4;
+
+  /* Radii & Motion */
+  --radius-pill: 999px;
+  --radius-lg: 24px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.is-dark-theme {
+  --sheet-bg: rgba(14, 20, 34, 0.86);
+  --sheet-surface: rgba(26, 36, 58, 0.62);
+  --sheet-border: rgba(255, 255, 255, 0.11);
+}

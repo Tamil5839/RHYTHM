@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="28%" r="78%">
+      <stop offset="0%" stop-color="#192540" />
+      <stop offset="100%" stop-color="#090E1A" />
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <circle cx="256" cy="256" r="184" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2" />
+  <!-- 7-phase living ring (12PM top clockwise) -->
+  <g fill="none" stroke-width="34" stroke-linecap="butt">
+    <!-- Morning Reset (6-9 AM: 270 -> 315) -->
+    <path d="M 102 256 A 154 154 0 0 1 147 147" stroke="#F0BC52" />
+    <!-- Deep Focus (9-12 PM: 315 -> 360) -->
+    <path d="M 151 143 A 154 154 0 0 1 253 102" stroke="#57A5E5" />
+    <!-- Recharge (12-3 PM: 0 -> 45) -->
+    <path d="M 259 102 A 154 154 0 0 1 361 143" stroke="#76C195" />
+    <!-- Physical Activity (3-6 PM: 45 -> 90) -->
+    <path d="M 365 147 A 154 154 0 0 1 410 253" stroke="#F29357" />
+    <!-- Evening Relaxation (6-9 PM: 90 -> 135) -->
+    <path d="M 410 259 A 154 154 0 0 1 365 365" stroke="#E77B79" />
+    <!-- Digital Sunset (9-10:30 PM: 135 -> 157.5) -->
+    <path d="M 361 369 A 154 154 0 0 1 318 397" stroke="#A199D1" />
+    <!-- Sleep & Recovery (10:30 PM-6 AM: 157.5 -> 270) -->
+    <path d="M 312 400 A 154 154 0 0 1 102 262" stroke="#3D578F" />
+  </g>
+  <!-- Inner dial -->
+  <circle cx="256" cy="256" r="118" fill="#0F172A" stroke="rgba(255,255,255,0.12)" stroke-width="2" />
+  <!-- Current indicator jewel at ~10:30 AM -->
+  <line x1="196" y1="154" x2="174" y2="118" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" />
+  <circle cx="177" cy="123" r="11" fill="#FFF6DD" stroke="#0F172A" stroke-width="4" />
+  <!-- Center serene dot -->
+  <circle cx="256" cy="256" r="12" fill="rgba(255,255,255,0.9)" />
+</svg>
