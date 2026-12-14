@@ -2,41 +2,39 @@
 
 *Live by your rhythm.*
 
+**Live App (HTTPS):** https://tamil5839.github.io/RHYTHM/
+
 A calm, personal 24-hour circadian clock designed for **iPhone** and **MacBook** — answering *where you are in your day*, *what to focus on now*, *how much time remains*, and *what comes next*, without conventional clock clutter.
 
-## What’s Built
+## Widgets (iPhone Lock/Home Screen & MacBook Menu Bar)
 
-- **Living 24-Hour Circular Dial**: One full clockwise rotation per day (solar noon at top, sunrise left, sunset right, midnight bottom). Active phase glows softly, past phases gently fade, upcoming phases remain calm and readable. Tap or hover any segment to inspect it.
-- **Time-less by Default**: Regular clock numbers stay hidden until you tap the center dial for a quick peek or toggle them on (`T`).
-- **Live Weather & Real Solar Cycle**: Zero-API-key live weather via Open-Meteo (temperature, feels-like, UV index, humidity, wind, rain probability, exact sunrise & sunset) with GPS geolocation + global city search (defaulting to Bengaluru) and pure astronomical offline solar fallback.
-- **Automatic Living Sky**: Continuous dawn, sunlit morning, energetic midday, golden hour, twilight, and serene starlit night transitions synced to your real local sunrise, sunset, and cloud/rain conditions.
-- **Three Rhythm Modes**:
-  1. **Reference Rhythm** — Classic 7-phase schedule, proportionally scalable around your custom wake & bedtime.
-  2. **Personal Rhythm** — Tailored Bengaluru software-engineer workday & weekend schedules with customizable labels/prompts.
-  3. **Adaptive Rhythm** — One-tap *"I Woke Up Now"* anchor that adapts flexible windows around your actual wake time and local solar cues.
-- **Awake Day in Percentages (`L`)**: Optional contemplative view showing `% completed` of your waking day and *Today’s remaining opportunities* grouped by focus, movement, recharge, personal time, and wind-down.
-- **24-Hour Time Simulator (`S`)**: Scrub smoothly across all 24 hours or run a live 24-hour timelapse.
-- **iPhone & MacBook Native PWA Polish**:
-  - Offline-ready Service Worker + Web App Manifest
-  - Dynamic iPhone `theme-color` matching the live sky & Dynamic Island safe-area spacing
-  - Live MacBook browser tab countdown (`🧠 Deep Focus · 1h 23m — RHYTHM`)
-  - Ambient full-screen mode (`F`) that fades UI chrome when your pointer rests
+### iPhone Lock Screen & Home Screen Widgets (2 minutes, free)
+Uses the free **Scriptable** app from the iOS App Store — supports Lock Screen (*Inline*, *Circular*, *Rectangular*) and Home Screen (*Small*, *Medium*, *Large*) with a Retina 24-hour circular dial, live Bengaluru weather, and 1-tap launch to RHYTHM:
 
-## Quick Start
+1. Install **Scriptable** from the App Store.
+2. Open https://tamil5839.github.io/RHYTHM/ on your iPhone → tap **Settings** → **Copy iPhone Widget Script** (automatically pre-filled with your schedule & city), or copy [widgets/iphone-scriptable/RHYTHM-Widget.js](widgets/iphone-scriptable/RHYTHM-Widget.js).
+3. In Scriptable, tap **`+`** → Paste → rename to **RHYTHM**.
+4. Long-press your **Home Screen** or **Lock Screen** → tap **`+`** → search **Scriptable** → add any size → tap the widget to edit → choose **Script: RHYTHM**.
+   - *Optional*: Set **Parameter** to `personal` (Bengaluru workday), `personal,10:00,02:00` (custom wake/bed), or leave blank for defaults.
+
+### MacBook Live Menu Bar Widget (`🧠 Focus · 1h 23m`)
+Uses free **SwiftBar** (`widgets/macbook-swiftbar/rhythm.1m.py`):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Tamil5839/RHYTHM/main/widgets/macbook-swiftbar/install.sh | bash
+```
+
+Shows your current phase & live countdown continuously in your MacBook menu bar, with a dropdown showing progress bar, remaining time until sleep, live Bengaluru weather & sunrise/sunset, 1-click mode switcher (`Reference`, `Personal`, `Adaptive` / *I Woke Up Now*), and 1-click launch to the full circular clock.
+
+## Installing the Full PWA
+
+- **iPhone**: Open https://tamil5839.github.io/RHYTHM/ in **Safari** → tap **Share** → **Add to Home Screen**.
+- **MacBook**: Open in **Safari** → **File → Add to Dock** (press `F` for ambient full-screen desk clock mode).
+
+## Local Development
 
 ```bash
 npm install
 npm run dev
-```
-
-Build for production:
-
-```bash
 npm run build
-npm run preview
 ```
-
-## Installing on iPhone & MacBook
-
-- **iPhone**: Open your deployed URL (or local network Vite URL) in Safari → tap **Share** → **Add to Home Screen**.
-- **MacBook**: Open in Safari → **File → Add to Dock** (or Chrome → **Install RHYTHM**). Press `F` for ambient desk-clock mode.

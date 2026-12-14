@@ -1828,6 +1828,62 @@ select {
   color: #d95757;
 }
 
+/* Widget Setup Cards */
+.widget-setup-card {
+  padding: 13px 14px;
+  border-radius: var(--radius-md);
+  background: var(--sheet-surface);
+  border: 1px solid var(--sheet-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.widget-setup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.widget-setup-steps {
+  font-size: 0.77rem;
+  line-height: 1.48;
+  color: var(--text-secondary);
+}
+
+.widget-setup-steps strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.widget-copy-btn {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: var(--text-primary);
+  color: var(--bg-solid);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.16s var(--ease-apple);
+}
+
+.widget-copy-btn:hover {
+  opacity: 0.9;
+}
+
+.widget-copy-btn:active {
+  transform: scale(0.99);
+}
+
+.widget-copy-btn--subtle {
+  background: var(--glass-hover);
+  color: var(--text-primary);
+  border: 1px solid var(--sheet-border);
+}
+
 /* Install Guide & Footer */
 .install-guide-grid {
   display: grid;

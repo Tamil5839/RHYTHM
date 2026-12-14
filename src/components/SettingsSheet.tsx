@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import scriptableWidgetSource from '../../widgets/iphone-scriptable/RHYTHM-Widget.js?raw';
 import { MODE_DESCRIPTIONS } from '../data/schedules';
 import {
   formatClockTime,
   formatDuration,
+  modDay,
   parseTimeInput,
   toTimeInputValue,
 } from '../engine/timeMath';
@@ -14,6 +16,9 @@ import type {
   RhythmMode,
 } from '../types/rhythm';
 import { BellIcon, XIcon } from './Icons';
+
+const MAC_INSTALL_CMD =
+  'curl -fsSL https://raw.githubusercontent.com/Tamil5839/RHYTHM/main/widgets/macbook-swiftbar/install.sh | bash';
 
 interface SettingsSheetProps {
   isOpen: boolean;
@@ -52,6 +57,7 @@ export function SettingsSheet({
 }: SettingsSheetProps) {
   const [showPhaseEditor, setShowPhaseEditor] = useState(false);
   const [notifFeedback, setNotifFeedback] = useState<string | null>(null);
+  const [copiedTarget, setCopiedTarget] = useState<'iphone' | 'mac' | null>(null);
 
   if (!isOpen) return null;
 
@@ -415,9 +421,100 @@ export function SettingsSheet({
             )}
           </div>
 
+          {/* iPhone Lock/Home Screen & MacBook Menu Bar Widgets */}
+          <div className="sheet-section">
+            <h3 className="sheet-section-title">iPhone & MacBook Widgets</h3>
+            <p className="sheet-section-caption">
+              Add live RHYTHM widgets to your iPhone Lock Screen / Home Screen and MacBook Menu Bar (pre-filled with your active schedule & location).
+            </p>
+
+            <div className="widget-setup-card">
+              <div className="widget-setup-head">
+                <span className="install-device">iPhone · Lock & Home Screen</span>
+                <span className="mode-card-badge">via Scriptable (Free)</span>
+              </div>
+              <p className="widget-setup-steps">
+                1. Install <strong>Scriptable</strong> from the App Store · 2. Tap <strong>+</strong> and paste the script below (name it <strong>RHYTHM</strong>) · 3. Long-press Home or Lock Screen → <strong>+</strong> → <strong>Scriptable</strong> → pick <strong>RHYTHM</strong>.
+              </p>
+              <button
+                type="button"
+                id="copy-iphone-widget-btn"
+                className="widget-copy-btn"
+                onClick={() => {
+                  const wakeMin =
+                    settings.mode === 'adaptive'
+                      ? settings.adaptiveWakeMin
+                      : settings[activeWakeKey];
+                  const bedMin =
+                    settings.mode === 'adaptive'
+                      ? modDay(settings.adaptiveWakeMin - settings.adaptiveSleepTargetMin)
+                      : settings[activeBedKey];
+                  const widgetMode = settings.mode === 'personal' ? 'personal' : 'reference';
+                  const personalized = scriptableWidgetSource
+                    .replace(/mode:\s*"[^"]+"/, `mode: "${widgetMode}"`)
+                    .replace(/wakeTime:\s*"[^"]+"/, `wakeTime: "${toTimeInputValue(wakeMin)}"`)
+                    .replace(/bedTime:\s*"[^"]+"/, `bedTime: "${toTimeInputValue(bedMin)}"`)
+                    .replace(
+                      /cityName:\s*"[^"]+"/,
+                      `cityName: ${JSON.stringify(settings.location.name)}`,
+                    )
+                    .replace(
+                      /latitude:\s*[-0-9.]+/,
+                      `latitude: ${settings.location.latitude.toFixed(4)}`,
+                    )
+                    .replace(
+                      /longitude:\s*[-0-9.]+/,
+                      `longitude: ${settings.location.longitude.toFixed(4)}`,
+                    )
+                    .replace(
+                      /showClockTime:\s*(true|false)/,
+                      `showClockTime: ${settings.showClockNumbers}`,
+                    )
+                    .replace(
+                      /use24Hour:\s*(true|false)/,
+                      `use24Hour: ${settings.use24HourFormat}`,
+                    );
+                  void navigator.clipboard?.writeText(personalized).then(() => {
+                    setCopiedTarget('iphone');
+                    window.setTimeout(() => setCopiedTarget(null), 2600);
+                  });
+                }}
+              >
+                {copiedTarget === 'iphone'
+                  ? '✓ Copied personalized iPhone widget script!'
+                  : 'Copy iPhone Widget Script'}
+              </button>
+            </div>
+
+            <div className="widget-setup-card">
+              <div className="widget-setup-head">
+                <span className="install-device">MacBook · Live Menu Bar</span>
+                <span className="mode-card-badge">via SwiftBar (Free)</span>
+              </div>
+              <p className="widget-setup-steps">
+                Shows <strong>🧠 Focus · 1h 23m</strong> continuously in your macOS menu bar with a full circadian dropdown. Paste this one-liner in Terminal:
+              </p>
+              <button
+                type="button"
+                id="copy-mac-widget-btn"
+                className="widget-copy-btn widget-copy-btn--subtle"
+                onClick={() => {
+                  void navigator.clipboard?.writeText(MAC_INSTALL_CMD).then(() => {
+                    setCopiedTarget('mac');
+                    window.setTimeout(() => setCopiedTarget(null), 2600);
+                  });
+                }}
+              >
+                {copiedTarget === 'mac'
+                  ? '✓ Copied MacBook install command!'
+                  : 'Copy MacBook Menu Bar Install Command'}
+              </button>
+            </div>
+          </div>
+
           {/* Apple Install Guide (iPhone & MacBook) */}
           <div className="sheet-section">
-            <h3 className="sheet-section-title">Install on iPhone & MacBook</h3>
+            <h3 className="sheet-section-title">Install App on iPhone & MacBook</h3>
             <div className="install-guide-grid">
               <div className="install-card">
                 <span className="install-device">iPhone</span>
