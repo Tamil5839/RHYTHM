@@ -8,14 +8,19 @@ A calm, personal 24-hour circadian clock designed for **iPhone** and **MacBook**
 
 ## Widgets (iPhone Lock/Home Screen & MacBook Menu Bar)
 
-### iPhone Lock Screen & Home Screen Widgets (2 minutes, free)
-Uses the free **Scriptable** app from the iOS App Store — supports Lock Screen (*Inline*, *Circular*, *Rectangular*) and Home Screen (*Small*, *Medium*, *Large*) with a Retina 24-hour circular dial, live Bengaluru weather, and 1-tap launch to RHYTHM:
+### iPhone Lock Screen, Home Screen, Smart Stack & StandBy Widgets
+
+**Option A — Zero-Xcode Instant Setup (Scriptable v3, Free, 2 minutes)**
+Each iPhone surface is independently designed as a full-canvas horological timepiece — Lock Screen (*Inline*, *Solar Horizon Circular*, *Rectangular*) and Home Screen (*Small Watch Dial*, *Medium Timepiece*, *Medium Awake Horizon*, *Large Chronobiology Atlas* with dual Process C/S tide graph & live weather):
 
 1. Install **Scriptable** from the App Store.
 2. Open https://tamil5839.github.io/RHYTHM/ on your iPhone → tap **Settings** → **Copy iPhone Widget Script** (automatically pre-filled with your schedule & city), or copy [widgets/iphone-scriptable/RHYTHM-Widget.js](widgets/iphone-scriptable/RHYTHM-Widget.js).
 3. In Scriptable, tap **`+`** → Paste → rename to **RHYTHM**.
 4. Long-press your **Home Screen** or **Lock Screen** → tap **`+`** → search **Scriptable** → add any size → tap the widget to edit → choose **Script: RHYTHM**.
-   - *Optional*: Set **Parameter** to `personal` (Bengaluru workday), `personal,10:00,02:00` (custom wake/bed), or leave blank for defaults.
+   - *Parameters*: `personal` (Bengaluru workday/weekend), `personal,10:00,02:00` (custom wake/bed, midnight-safe), `awake` (Medium Smart Stack Day Horizon & Opportunities card), or `sleep=6.0` (adjusts Process S sleep pressure after a short night).
+
+**Option B — Native SwiftUI + WidgetKit + AppIntents + StandBy (`apple/`)**
+Includes interactive zero-launch Home Screen anchors (`Light`, `+Cup`, `Woke Now`), per-widget iOS Edit Widget configuration, event-driven Smart Stack relevance, iOS 18 Tinted mode, and a full-bleed luminous bedside dial in **iPhone StandBy Mode**. See [apple/README.md](apple/README.md) for the 3-command XcodeGen build.
 
 ### MacBook Live Menu Bar Widget (`🧠 Focus · 1h 23m`)
 Uses free **SwiftBar** (`widgets/macbook-swiftbar/rhythm.1m.py`):

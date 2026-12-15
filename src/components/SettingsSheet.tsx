@@ -450,11 +450,11 @@ export function SettingsSheet({
 
             <div className="widget-setup-card">
               <div className="widget-setup-head">
-                <span className="install-device">iPhone · Full Biological Widgets</span>
-                <span className="mode-card-badge">Scriptable v2 · Free</span>
+                <span className="install-device">iPhone · Horological Widget Suite</span>
+                <span className="mode-card-badge">Scriptable v3 · Free</span>
               </div>
               <p className="widget-setup-steps">
-                Includes Lock Screen (Inline, Circular, Rectangular) &amp; Home Screen (Small, Medium, Large) with the living biological curve, 3 gate jewels &amp; live weather. Tip: set widget Parameter to <strong>awake</strong> for a Smart Stack Awake Day % card (native Xcode project also in <code>apple/</code>).
+                Full-canvas Lock Screen (Inline, Solar Horizon Circular, Rectangular) &amp; Home Screen (Small Dial, Medium Timepiece, Large Chronobiology Atlas with dual Process C/S tide graph &amp; live weather). Set widget Parameter to <strong>awake</strong> for the Smart Stack Day Horizon card, or <strong>sleep=6.0</strong> after a short night. Native SwiftUI + WidgetKit + StandBy + interactive widgets also in <code>apple/</code>.
               </p>
               <button
                 type="button"

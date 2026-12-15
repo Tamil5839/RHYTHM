@@ -154,26 +154,37 @@ export function computeSkyPalette(
       sunWarmth: 0.45,
     },
     {
-      min: Math.max(noon + 90, ss - 45), // Cinematic golden hour
-      top: [244, 231, 214],
-      mid: [242, 213, 184],
-      bottom: [230, 182, 146],
-      glow: [238, 142, 82],
-      glowAlpha: 0.44,
-      darkness: 0.08,
+      min: Math.max(noon + 90, ss - 55), // Cinematic golden hour onset
+      top: [247, 236, 220],
+      mid: [245, 220, 192],
+      bottom: [236, 194, 158],
+      glow: [240, 150, 88],
+      glowAlpha: 0.42,
+      darkness: 0.05,
       starOpacity: 0,
-      sunWarmth: 0.95,
+      sunWarmth: 0.92,
     },
     {
-      min: ss + 20, // Sunset / civil twilight
-      top: [34, 42, 66],
-      mid: [58, 56, 78],
-      bottom: [118, 76, 78],
+      min: Math.max(noon + 100, ss - 6), // Luminous sunset crest (keeps ink crisp until dusk)
+      top: [249, 232, 208],
+      mid: [244, 212, 178],
+      bottom: [234, 184, 146],
+      glow: [242, 138, 78],
+      glowAlpha: 0.46,
+      darkness: 0.08,
+      starOpacity: 0,
+      sunWarmth: 0.98,
+    },
+    {
+      min: ss + 14, // Civil twilight (clean leap to dark navy so contrast stays sharp)
+      top: [24, 32, 56],
+      mid: [42, 42, 66],
+      bottom: [88, 58, 72],
       glow: [218, 116, 84],
-      glowAlpha: 0.32,
-      darkness: 0.78,
-      starOpacity: 0.28,
-      sunWarmth: 0.58,
+      glowAlpha: 0.34,
+      darkness: 0.88,
+      starOpacity: 0.32,
+      sunWarmth: 0.52,
     },
     {
       min: Math.min(1410, ss + 90), // Calm slate dusk -> early night

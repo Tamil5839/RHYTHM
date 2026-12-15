@@ -11,22 +11,34 @@ struct RhythmApp: App {
 }
 
 struct RhythmHomeView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @State private var prefs = RhythmPreferences.load()
+    @State private var dailyLog = DailyBioLog.load()
     @State private var weather: LiveWeather?
     @State private var showSettings = false
     @State private var peekTime = false
 
+    private func reloadFromSharedGroup() {
+        prefs = RhythmPreferences.load()
+        dailyLog = DailyBioLog.load()
+    }
+
+    private func saveDailyLog() {
+        dailyLog.save()
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
     var body: some View {
         TimelineView(.periodic(from: .now, by: 15)) { context in
-            let snap = RhythmBioEngine.snapshot(for: context.date, prefs: prefs)
+            let snap = RhythmBioEngine.snapshot(for: context.date, prefs: prefs, dailyLog: dailyLog)
             let theme = SkyTheme.forTime(nowMin: snap.nowMin, solar: snap.solar)
             let activeColor = Color(hex: theme.isDark ? snap.activePhase.def.nightHex : snap.activePhase.def.dayHex)
 
             ZStack {
-                LinearGradient(colors: [theme.top, theme.bottom], startPoint: .top, endPoint: .bottom)
+                SkyBackdropView(theme: theme, starSkyLimitRatio: 0.65)
                     .ignoresSafeArea()
 
-                VStack(spacing: 18) {
+                VStack(spacing: 16) {
                     // Top bar
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
@@ -85,9 +97,10 @@ struct RhythmHomeView: View {
                                 .multilineTextAlignment(.center)
                                 .foregroundStyle(theme.secondary)
                                 .frame(maxWidth: 165)
-                            Text("Next → \(snap.nextPhase.def.shortName)")
+                            Text(snap.nextInflection)
                                 .font(.system(size: 11, weight: .medium))
                                 .foregroundStyle(theme.muted)
+                                .lineLimit(1)
                             if peekTime || prefs.showClockNumbers {
                                 Text(RhythmBioEngine.formatClockTime(snap.nowMin, use24Hour: prefs.use24Hour))
                                     .font(.system(size: 11, weight: .medium, design: .rounded))
@@ -103,8 +116,38 @@ struct RhythmHomeView: View {
                         }
                     }
 
+                    // Interactive Biological Anchors (100% synced with Home Screen interactive widgets)
+                    HStack(spacing: 8) {
+                        Button {
+                            dailyLog.gotMorningLight.toggle()
+                            saveDailyLog()
+                        } label: {
+                            Label(dailyLog.gotMorningLight ? "Light Anchored" : "Morning Light", systemImage: dailyLog.gotMorningLight ? "sun.max.fill" : "sun.max")
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundStyle(dailyLog.gotMorningLight ? Color(hex: "#E5A832") : theme.primary)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 8)
+                                .background(.ultraThinMaterial, in: Capsule())
+                        }
+
+                        Button {
+                            let comps = Calendar.current.dateComponents([.hour, .minute], from: Date())
+                            let nowMin = Double((comps.hour ?? 9) * 60 + (comps.minute ?? 0))
+                            dailyLog.caffeineMinutes.append(nowMin)
+                            saveDailyLog()
+                        } label: {
+                            let count = dailyLog.caffeineMinutes.count
+                            Label(count == 0 ? "+ Coffee" : "\(count) Cup\(count == 1 ? "" : "s")", systemImage: "cup.and.saucer")
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundStyle(count > 0 ? Color(hex: "#C78652") : theme.primary)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 8)
+                                .background(.ultraThinMaterial, in: Capsule())
+                        }
+                    }
+
                     // Horizon pill
-                    HStack(spacing: 12) {
+                    HStack(spacing: 10) {
                         if snap.isAwake {
                             Text("\(RhythmBioEngine.formatDuration(snap.minutesSinceWaking)) awake")
                             Text("·")
@@ -116,11 +159,15 @@ struct RhythmHomeView: View {
                             Text("Recovery · \(RhythmBioEngine.formatDuration(snap.minutesUntilWake)) to wake")
                         }
                     }
-                    .font(.system(size: 12.5, weight: .medium))
+                    .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(theme.secondary)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 9)
                     .background(.ultraThinMaterial, in: Capsule())
+
+                    Text("Estimated circadian model · Local solar & weather")
+                        .font(.system(size: 10))
+                        .foregroundStyle(theme.muted)
 
                     Spacer()
                 }
@@ -129,8 +176,13 @@ struct RhythmHomeView: View {
             .task {
                 weather = await WeatherClient.fetch(latitude: prefs.latitude, longitude: prefs.longitude)
             }
+            .onChange(of: scenePhase) { _, newPhase in
+                if newPhase == .active {
+                    reloadFromSharedGroup()
+                }
+            }
             .sheet(isPresented: $showSettings) {
-                RhythmSettingsView(prefs: $prefs)
+                RhythmSettingsView(prefs: $prefs, dailyLog: $dailyLog)
             }
         }
     }
@@ -138,7 +190,10 @@ struct RhythmHomeView: View {
 
 struct RhythmSettingsView: View {
     @Binding var prefs: RhythmPreferences
+    @Binding var dailyLog: DailyBioLog
     @Environment(\.dismiss) private var dismiss
+
+    private let sleepHourOptions: [Double?] = [nil, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0]
 
     var body: some View {
         NavigationStack {
@@ -171,13 +226,32 @@ struct RhythmSettingsView: View {
                         syncWidgets()
                     }
                     Button("I Woke Up Now (Adaptive)") {
-                        let cal = Calendar.current
-                        let comps = cal.dateComponents([.hour, .minute], from: Date())
+                        let comps = Calendar.current.dateComponents([.hour, .minute], from: Date())
                         let nowMin = (comps.hour ?? 8) * 60 + (comps.minute ?? 0)
                         prefs.mode = .adaptive
                         prefs.wakeMin = nowMin
                         prefs.bedMin = RhythmBioEngine.modDayInt(nowMin - 480)
+                        dailyLog.adaptiveWakeOverrideMin = nowMin
                         syncWidgets()
+                    }
+                }
+
+                Section("Today's Biological Anchors") {
+                    Picker("Last night's sleep", selection: $dailyLog.lastNightSleepHours) {
+                        ForEach(sleepHourOptions, id: \.self) { opt in
+                            if let hrs = opt {
+                                Text(String(format: "%.1f hours", hrs)).tag(opt)
+                            } else {
+                                Text("Use habitual schedule").tag(opt)
+                            }
+                        }
+                    }
+                    Toggle("Got 10m outdoor morning light", isOn: $dailyLog.gotMorningLight)
+                    if !dailyLog.caffeineMinutes.isEmpty {
+                        Button("Clear today's caffeine logs (\(dailyLog.caffeineMinutes.count))", role: .destructive) {
+                            dailyLog.caffeineMinutes.removeAll()
+                            syncWidgets()
+                        }
                     }
                 }
 
@@ -200,6 +274,7 @@ struct RhythmSettingsView: View {
 
     private func syncWidgets() {
         prefs.save()
+        dailyLog.save()
         WidgetCenter.shared.reloadAllTimelines()
     }
 }
