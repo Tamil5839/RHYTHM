@@ -599,6 +599,7 @@ export function createDefaultSettings(): AppSettings {
     adaptiveWakeDate: getTodayDateKey(),
     adaptiveSleepTargetMin: 480, // 8h target sleep
     showClockNumbers: false, // Hidden by default!
+    showBioWave: true, // Living circadian alertness ribbon & biological gates
     activeView: 'clock',
     use24HourFormat: false,
     notificationsEnabled: false,

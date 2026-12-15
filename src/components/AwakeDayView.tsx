@@ -1,9 +1,12 @@
-import { formatCountdown, formatDuration } from '../engine/timeMath';
-import type { DaySnapshot, SkyPalette } from '../types/rhythm';
+import { formatClockTime, formatCountdown, formatDuration } from '../engine/timeMath';
+import type { BioSnapshot, DaySnapshot, SkyPalette } from '../types/rhythm';
+import { PhaseGlyph } from './Icons';
 
 interface AwakeDayViewProps {
   snapshot: DaySnapshot;
+  bio: BioSnapshot;
   sky: SkyPalette;
+  use24HourFormat: boolean;
   onSwitchToDial: () => void;
 }
 
@@ -11,7 +14,9 @@ const SEGMENTS = 10;
 
 export function AwakeDayView({
   snapshot,
+  bio,
   sky,
+  use24HourFormat,
   onSwitchToDial,
 }: AwakeDayViewProps) {
   const activeColor = sky.isDark
@@ -23,11 +28,16 @@ export function AwakeDayView({
     : SEGMENTS;
 
   const activeCountdown = formatCountdown(snapshot.activePhase.remainingMin);
+  const alertnessPct = Math.round(bio.alertness * 100);
+  const pressurePct = Math.round(bio.sleepPressure * 100);
 
   return (
-    <section className="awake-stage" aria-label="Your awake day in percentages">
+    <section className="awake-stage" aria-label="Your awake day and biological state">
       <div className="awake-card">
-        <span className="awake-eyebrow">YOUR AWAKE DAY</span>
+        <div className="awake-top-row">
+          <span className="awake-eyebrow">YOUR AWAKE DAY</span>
+          <span className="awake-bio-pill">{bio.stateLabel}</span>
+        </div>
 
         {snapshot.isAwake ? (
           <>
@@ -36,7 +46,7 @@ export function AwakeDayView({
               <span className="awake-percent-sub">completed</span>
             </div>
 
-            {/* 10-segment tactile bar mirroring ▰▰▰▰▰▰▱▱▱▱ */}
+            {/* 10-segment tactile bar */}
             <div
               className="awake-segments"
               role="progressbar"
@@ -93,12 +103,11 @@ export function AwakeDayView({
                 <li key={item.category} className="opportunity-row">
                   <div className="opportunity-left">
                     <span
-                      className="opportunity-dot"
-                      style={{ backgroundColor: item.color }}
+                      className="opportunity-glyph"
+                      style={{ color: item.color }}
                       aria-hidden="true"
-                    />
-                    <span className="opportunity-emoji" aria-hidden="true">
-                      {item.emoji}
+                    >
+                      <PhaseGlyph category={item.category} size={15} />
                     </span>
                     <span className="opportunity-name">{item.label}</span>
                   </div>
@@ -115,6 +124,81 @@ export function AwakeDayView({
           )}
         </div>
 
+        {/* Estimated Biophysical State (Transparently labeled) */}
+        <div className="awake-bio-panel">
+          <div className="awake-opportunities-header">
+            <h2>Biological balance</h2>
+            <span className="awake-model-tag">Estimated model</span>
+          </div>
+
+          <div className="bio-meters">
+            <div className="bio-meter">
+              <div className="bio-meter-head">
+                <span>Circadian alertness (Process C)</span>
+                <strong>{alertnessPct}%</strong>
+              </div>
+              <div className="bio-meter-track">
+                <span
+                  className="bio-meter-fill"
+                  style={{ width: `${alertnessPct}%`, backgroundColor: activeColor }}
+                />
+              </div>
+            </div>
+
+            <div className="bio-meter">
+              <div className="bio-meter-head">
+                <span>Sleep pressure (Adenosine S)</span>
+                <strong>{pressurePct}%</strong>
+              </div>
+              <div className="bio-meter-track">
+                <span
+                  className="bio-meter-fill bio-meter-fill--pressure"
+                  style={{ width: `${pressurePct}%` }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* 3 Biological Gates */}
+          <div className="bio-gates-strip">
+            {bio.gates.map((gate) => (
+              <div
+                key={gate.id}
+                className={`bio-gate-chip ${gate.status === 'active' ? 'is-active' : ''} ${
+                  gate.status === 'passed' ? 'is-passed' : ''
+                }`}
+              >
+                <span className="bio-gate-chip-top">
+                  <span
+                    className="bio-gate-chip-dot"
+                    style={{ backgroundColor: gate.color }}
+                  />
+                  <span>{gate.shortLabel}</span>
+                </span>
+                <strong>{formatClockTime(gate.minuteOfDay, use24HourFormat)}</strong>
+              </div>
+            ))}
+          </div>
+
+          {/* Solar Alignment + Personal Learned Peak */}
+          <div className="bio-footnotes">
+            <p className="bio-footnote-item">
+              <strong>Solar alignment:</strong> {bio.solarAlignment.label} — {bio.solarAlignment.note}
+            </p>
+            {bio.personalInsight ? (
+              <p className="bio-footnote-item">
+                <strong>Your observed peak</strong> ({bio.personalInsight.sampleCount} pulses):{' '}
+                {formatClockTime(bio.personalInsight.peakStartMin, use24HourFormat)} –{' '}
+                {formatClockTime(bio.personalInsight.peakEndMin, use24HourFormat)}.
+              </p>
+            ) : (
+              <p className="bio-footnote-item bio-footnote-item--muted">
+                Log 3+ quick body pulses across your day to reveal your personal observed energy peak.
+              </p>
+            )}
+          </div>
+        </div>
+
         {/* Quiet anchor back to current phase on the dial */}
         <button
           type="button"
@@ -122,7 +206,9 @@ export function AwakeDayView({
           onClick={onSwitchToDial}
         >
           <span className="anchor-left">
-            <span aria-hidden="true">{snapshot.activePhase.emoji}</span>
+            <span style={{ color: activeColor, display: 'inline-flex' }}>
+              <PhaseGlyph category={snapshot.activePhase.category} size={15} />
+            </span>
             <span>
               Now: <strong>{snapshot.activePhase.name}</strong>
             </span>

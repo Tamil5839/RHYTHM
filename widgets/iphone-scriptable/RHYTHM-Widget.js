@@ -726,6 +726,16 @@ function buildWidget(cfg, snap, solar, weather) {
     restMsg.textColor = new Color(theme.sub);
   }
 
+  widget.addSpacer(6);
+  const caffCutoff = modDay(snap.bedMin - 540);
+  const dlmo = modDay(snap.bedMin - 120);
+  const gatesLine = widget.addText(
+    `☕ Caffeine cutoff ${fmtClock(caffCutoff, cfg.use24Hour)} · Melatonin rise ${fmtClock(dlmo, cfg.use24Hour)}`
+  );
+  gatesLine.font = Font.mediumSystemFont(10);
+  gatesLine.textColor = new Color(theme.muted);
+  gatesLine.lineLimit = 1;
+
   return widget;
 }
 

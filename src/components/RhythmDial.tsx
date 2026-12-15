@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   describeArcSector,
   describeStrokeArc,
@@ -8,53 +8,113 @@ import {
   minuteToDialAngle,
   polarToCartesian,
 } from '../engine/timeMath';
+import type { UltradianState } from '../hooks/useUltradian';
 import type {
+  BioGateId,
+  BioSnapshot,
+  BiologicalGate,
   ComputedPhase,
   DaySnapshot,
   SkyPalette,
   SolarTimes,
 } from '../types/rhythm';
+import { MoonDotIcon, PhaseGlyph, SunDotIcon } from './Icons';
 
 interface RhythmDialProps {
   snapshot: DaySnapshot;
+  bio: BioSnapshot;
+  ultradian: UltradianState;
   sky: SkyPalette;
   solarTimes: SolarTimes;
   showClockNumbers: boolean;
+  showBioWave: boolean;
   use24HourFormat: boolean;
   weatherCue: string;
   isSimulating: boolean;
-  onTogglePeekTime?: () => void;
 }
 
 const CX = 280;
 const CY = 280;
-const OUTER_BEZEL_R = 258;
-const SOLAR_ARC_R = 247;
-const TICK_INNER_R = 231;
-const TICK_OUTER_R = 237;
-const TICK_CARDINAL_OUTER_R = 242;
-const PHASE_INNER_R = 178;
+const OUTER_BEZEL_R = 260;
+const SOLAR_ARC_R = 250;
+const TICK_INNER_R = 234;
+const TICK_OUTER_R = 240;
+const TICK_CARDINAL_OUTER_R = 244;
+const GATE_MARKER_R = 229;
+const PHASE_INNER_R = 182;
 const PHASE_OUTER_R = 216;
-const ACTIVE_INNER_R = 174;
-const ACTIVE_OUTER_R = 222;
-const FACE_R = 165;
+const ACTIVE_INNER_R = 178;
+const ACTIVE_OUTER_R = 221;
+const BIO_BASE_R = 157;
+const BIO_AMP_R = 17; // Biological readiness ribbon breathes organically inside 157..174
+const FACE_R = 152;
+const ULTRADIAN_R = 148.5;
 const SEGMENTS_COUNT = 10;
+
+function formatMmSs(totalSec: number): string {
+  const safe = Math.max(0, Math.floor(totalSec));
+  const m = Math.floor(safe / 60);
+  const s = safe % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+/** Build a smooth closed polar SVG path from radial points around (CX, CY) */
+function buildClosedPolarCurve(points: Array<{ x: number; y: number }>): string {
+  if (points.length < 3) return '';
+  const n = points.length;
+  const parts: string[] = [];
+  for (let i = 0; i < n; i++) {
+    const p0 = points[(i - 1 + n) % n];
+    const p1 = points[i];
+    const p2 = points[(i + 1) % n];
+    const p3 = points[(i + 2) % n];
+
+    if (i === 0) {
+      parts.push(`M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`);
+    }
+
+    // Catmull-Rom to cubic Bezier conversion (tension = 0.5)
+    const c1x = p1.x + (p2.x - p0.x) / 6;
+    const c1y = p1.y + (p2.y - p0.y) / 6;
+    const c2x = p2.x - (p3.x - p1.x) / 6;
+    const c2y = p2.y - (p3.y - p1.y) / 6;
+
+    parts.push(
+      `C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`,
+    );
+  }
+  parts.push('Z');
+  return parts.join(' ');
+}
 
 export function RhythmDial({
   snapshot,
+  bio,
+  ultradian,
   sky,
   solarTimes,
   showClockNumbers,
+  showBioWave,
   use24HourFormat,
   weatherCue,
   isSimulating,
 }: RhythmDialProps) {
-  const [inspectedPhaseId, setInspectedPhaseId] = useState<string | null>(null);
+  const [pinnedPhaseId, setPinnedPhaseId] = useState<string | null>(null);
+  const [hoveredPhaseId, setHoveredPhaseId] = useState<string | null>(null);
+  const [pinnedGateId, setPinnedGateId] = useState<BioGateId | null>(null);
+  const [hoveredGateId, setHoveredGateId] = useState<BioGateId | null>(null);
   const [peekTimeVisible, setPeekTimeVisible] = useState(false);
   const peekTimerRef = useRef<number | null>(null);
 
-  const inspectedPhase: ComputedPhase | null = inspectedPhaseId
-    ? snapshot.phases.find((p) => p.id === inspectedPhaseId) ?? null
+  const activeGateId = pinnedGateId ?? hoveredGateId;
+  const activePhaseInspectId = activeGateId ? null : (pinnedPhaseId ?? hoveredPhaseId);
+
+  const inspectedPhase: ComputedPhase | null = activePhaseInspectId
+    ? snapshot.phases.find((p) => p.id === activePhaseInspectId) ?? null
+    : null;
+
+  const inspectedGate: BiologicalGate | null = activeGateId
+    ? bio.gates.find((g) => g.id === activeGateId) ?? null
     : null;
 
   const displayPhase = inspectedPhase ?? snapshot.activePhase;
@@ -62,10 +122,16 @@ export function RhythmDial({
     inspectedPhase && inspectedPhase.id !== snapshot.activePhase.id,
   );
 
-  // Tap center dial to reveal regular wall-clock time softly for 4.5s
+  // Tap center dial to unpin any inspected gate/phase or reveal wall-clock time gently for 4.5s
   const handleCenterTap = () => {
-    if (isInspectingOther) {
-      setInspectedPhaseId(null);
+    if (pinnedGateId || hoveredGateId) {
+      setPinnedGateId(null);
+      setHoveredGateId(null);
+      return;
+    }
+    if (pinnedPhaseId || isInspectingOther) {
+      setPinnedPhaseId(null);
+      setHoveredPhaseId(null);
       return;
     }
     if (showClockNumbers) return;
@@ -90,6 +156,29 @@ export function RhythmDial({
       }
     };
   }, []);
+
+  // Build smooth closed biological readiness ribbon path + optional personal logged dots
+  const { bioWavePath, personalDots } = useMemo(() => {
+    const pts = bio.curve24h.map((pt) => {
+      const ang = minuteToDialAngle(pt.minuteOfDay);
+      const r = BIO_BASE_R + pt.readiness * BIO_AMP_R;
+      return polarToCartesian(CX, CY, r, ang);
+    });
+
+    const dots = bio.curve24h
+      .filter((pt, idx) => idx % 4 === 0 && pt.personalEnergy !== null)
+      .map((pt) => {
+        const ang = minuteToDialAngle(pt.minuteOfDay);
+        const r = BIO_BASE_R + (pt.personalEnergy ?? 0.5) * BIO_AMP_R;
+        return {
+          ...polarToCartesian(CX, CY, r, ang),
+          energy: pt.personalEnergy ?? 0.5,
+          min: pt.minuteOfDay,
+        };
+      });
+
+    return { bioWavePath: buildClosedPolarCurve(pts), personalDots: dots };
+  }, [bio.curve24h]);
 
   // Angles & celestial indicator geometry
   const nowAngle = minuteToDialAngle(snapshot.nowMin);
@@ -170,6 +259,20 @@ export function RhythmDial({
     activeProgressSweep,
   );
 
+  // Coherent 0.1 Hz restorative breathing aura during recovery/recharge/winddown or ultradian rest
+  const isRestorativeBreathing =
+    !isSimulating &&
+    (ultradian.session?.mode === 'rest' ||
+      snapshot.activePhase.category === 'recharge' ||
+      snapshot.activePhase.category === 'winddown' ||
+      snapshot.activePhase.category === 'sleep');
+
+  // Ultradian 90m/50m wave progress arc traced delicately along the inner crystal rim
+  const ultradianArcPath =
+    ultradian.session && ultradian.progress > 0.002
+      ? describeStrokeArc(CX, CY, ULTRADIAN_R, 0, Math.min(359.5, ultradian.progress * 360))
+      : null;
+
   const nextPhaseForDisplay = isInspectingOther
     ? snapshot.phases[
         (snapshot.phases.findIndex((p) => p.id === displayPhase.id) + 1) %
@@ -177,15 +280,27 @@ export function RhythmDial({
       ]
     : snapshot.nextPhase;
 
+  // Empathetic guidance line: adapt if user logged Low energy or sleep debt today while live
+  const centerPromptText = inspectedGate
+    ? inspectedGate.scienceNote
+    : isInspectingOther
+      ? displayPhase.prompt
+      : bio.recentCheckIn?.level === 1 || bio.sleepDebtHours >= 1.2 || bio.caffeineAtBedtimeMg >= 35
+        ? bio.bioGuidance
+        : displayPhase.prompt;
+
   return (
-    <section className="dial-stage" aria-label="24-hour circadian rhythm clock">
+    <section className="dial-stage" aria-label="24-hour biological rhythm clock">
       <div className="dial-wrapper">
         <svg
           className="rhythm-dial-svg"
           viewBox="0 0 560 560"
           role="img"
-          aria-label={`${snapshot.activePhase.name}, ${countdown.compact} remaining`}
-          onMouseLeave={() => setInspectedPhaseId(null)}
+          aria-label={`${snapshot.activePhase.name}, ${countdown.compact} remaining, biological state ${bio.stateLabel}`}
+          onMouseLeave={() => {
+            setHoveredPhaseId(null);
+            setHoveredGateId(null);
+          }}
         >
           <defs>
             {/* Soft ambient glow behind the currently illuminated phase */}
@@ -209,18 +324,18 @@ export function RhythmDial({
             </filter>
 
             {/* Subtle recessed crystal radial highlight for the inner watch face */}
-            <radialGradient id="dial-face-sheen" cx="50%" cy="24%" r="76%">
+            <radialGradient id="dial-face-sheen" cx="50%" cy="22%" r="78%">
               <stop
                 offset="0%"
-                stopColor={sky.isDark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.86)'}
+                stopColor={sky.isDark ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.88)'}
               />
               <stop
                 offset="65%"
-                stopColor={sky.isDark ? 'rgba(13,19,33,0.74)' : 'rgba(255,255,255,0.58)'}
+                stopColor={sky.isDark ? 'rgba(13,19,33,0.78)' : 'rgba(255,255,255,0.62)'}
               />
               <stop
                 offset="100%"
-                stopColor={sky.isDark ? 'rgba(8,12,24,0.88)' : 'rgba(242,244,248,0.68)'}
+                stopColor={sky.isDark ? 'rgba(8,12,24,0.92)' : 'rgba(242,244,248,0.72)'}
               />
             </radialGradient>
 
@@ -230,6 +345,12 @@ export function RhythmDial({
               <stop offset="50%" stopColor="#FCE09B" stopOpacity="0.95" />
               <stop offset="100%" stopColor="#E68857" stopOpacity="0.82" />
             </linearGradient>
+
+            {/* Living circadian energy wave gradient */}
+            <radialGradient id="bio-wave-fill" cx="50%" cy="50%" r="50%">
+              <stop offset="72%" stopColor={activeColor} stopOpacity="0" />
+              <stop offset="100%" stopColor={activeColor} stopOpacity={sky.isDark ? '0.22' : '0.16'} />
+            </radialGradient>
           </defs>
 
           {/* Outer hairline bezel & recessed ring track */}
@@ -257,7 +378,7 @@ export function RhythmDial({
             stroke="url(#solar-daylight-arc)"
             strokeWidth="2.2"
             strokeLinecap="round"
-            opacity={sky.isDark ? 0.52 : 0.72}
+            opacity={sky.isDark ? 0.52 : 0.75}
           />
           <line
             x1={sunriseTickA.x}
@@ -322,6 +443,61 @@ export function RhythmDial({
             })}
           </g>
 
+          {/* Three Actionable Biological Gate Jewels (Light Anchor, Caffeine Cutoff, Melatonin Onset) */}
+          {showBioWave && (
+            <g className="dial-bio-gates">
+              {bio.gates.map((gate) => {
+                const ang = minuteToDialAngle(gate.minuteOfDay);
+                const pt = polarToCartesian(CX, CY, GATE_MARKER_R, ang);
+                const isInspected = activeGateId === gate.id;
+                const isActive = gate.status === 'active';
+                return (
+                  <g
+                    key={gate.id}
+                    className={`bio-gate-jewel ${isInspected ? 'is-inspected' : ''}`}
+                    onMouseEnter={() => {
+                      if (!pinnedGateId && !pinnedPhaseId) {
+                        setHoveredPhaseId(null);
+                        setHoveredGateId(gate.id);
+                      }
+                    }}
+                    onMouseLeave={() => setHoveredGateId(null)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setPinnedPhaseId(null);
+                      setHoveredPhaseId(null);
+                      setHoveredGateId(null);
+                      setPinnedGateId((prev) => (prev === gate.id ? null : gate.id));
+                    }}
+                  >
+                    {/* Generous invisible hit area for effortless touch on iPhone */}
+                    <circle cx={pt.x} cy={pt.y} r="13" fill="transparent" />
+                    {(isActive || isInspected) && (
+                      <circle
+                        cx={pt.x}
+                        cy={pt.y}
+                        r={isInspected ? 8.5 : 7}
+                        fill={gate.color}
+                        opacity={0.26}
+                      />
+                    )}
+                    <circle
+                      cx={pt.x}
+                      cy={pt.y}
+                      r={isInspected ? 4.8 : isActive ? 4.2 : 3.2}
+                      fill={gate.color}
+                      stroke={sky.isDark ? '#0B1120' : '#FFFFFF'}
+                      strokeWidth="1.4"
+                      opacity={gate.status === 'passed' && !isInspected ? 0.42 : 0.96}
+                    >
+                      <title>{`${gate.label} (${formatClockTime(gate.minuteOfDay, use24HourFormat)})`}</title>
+                    </circle>
+                  </g>
+                );
+              })}
+            </g>
+          )}
+
           {/* Colored Phase Arcs */}
           <g className="dial-phases">
             {snapshot.phases.map((phase) => {
@@ -333,7 +509,7 @@ export function RhythmDial({
 
               const isActive = phase.status === 'active';
               const isCompleted = phase.status === 'completed';
-              const isHovered = inspectedPhaseId === phase.id;
+              const isHovered = activePhaseInspectId === phase.id;
 
               const innerR = isActive
                 ? ACTIVE_INNER_R
@@ -384,15 +560,24 @@ export function RhythmDial({
                     fill={fillColor}
                     opacity={baseOpacity}
                     className={`phase-arc ${isActive ? 'is-active' : ''} ${isCompleted ? 'is-completed' : ''}`}
-                    onMouseEnter={() => setInspectedPhaseId(phase.id)}
+                    onMouseEnter={() => {
+                      if (!pinnedGateId && !pinnedPhaseId) {
+                        setHoveredGateId(null);
+                        setHoveredPhaseId(phase.id);
+                      }
+                    }}
+                    onMouseLeave={() => setHoveredPhaseId(null)}
                     onClick={(e) => {
                       e.stopPropagation();
-                      setInspectedPhaseId((prev) =>
+                      setPinnedGateId(null);
+                      setHoveredGateId(null);
+                      setHoveredPhaseId(null);
+                      setPinnedPhaseId((prev) =>
                         prev === phase.id ? null : phase.id,
                       );
                     }}
                   >
-                    <title>{`${phase.emoji} ${phase.name} (${formatDuration(phase.durationMin)})`}</title>
+                    <title>{`${phase.name} (${formatDuration(phase.durationMin)})`}</title>
                   </path>
                 </g>
               );
@@ -409,6 +594,44 @@ export function RhythmDial({
             style={{ pointerEvents: 'none' }}
           />
 
+          {/* Living Biological Readiness Ribbon (Borbély Process C + Process S curve woven inside the ring) */}
+          {showBioWave && bioWavePath && (
+            <g className="dial-bio-wave" style={{ pointerEvents: 'none' }}>
+              <path d={bioWavePath} fill="url(#bio-wave-fill)" />
+              <path
+                d={bioWavePath}
+                fill="none"
+                stroke={sky.isDark ? 'rgba(230, 240, 255, 0.46)' : 'rgba(28, 38, 56, 0.28)'}
+                strokeWidth="1.4"
+                strokeLinejoin="round"
+              />
+              {personalDots.map((dot) => (
+                <circle
+                  key={dot.min}
+                  cx={dot.x}
+                  cy={dot.y}
+                  r="2.4"
+                  fill={activeColor}
+                  opacity={0.85}
+                />
+              ))}
+            </g>
+          )}
+
+          {/* Subtle coherent 0.1 Hz restorative breathing halo during recovery/recharge */}
+          {isRestorativeBreathing && (
+            <circle
+              cx={CX}
+              cy={CY}
+              r={FACE_R + 2}
+              fill="none"
+              stroke={activeColor}
+              strokeWidth="2.5"
+              className="dial-breath-halo"
+              style={{ pointerEvents: 'none' }}
+            />
+          )}
+
           {/* Inner physical watch face crystal */}
           <circle
             cx={CX}
@@ -419,6 +642,30 @@ export function RhythmDial({
             strokeWidth="1"
             className="dial-face-crystal"
           />
+
+          {/* Active Ultradian 90m Focus / 15m Neural Rest arc traced along the inner crystal rim */}
+          {ultradian.session && (
+            <g className="dial-ultradian-track" style={{ pointerEvents: 'none' }}>
+              <circle
+                cx={CX}
+                cy={CY}
+                r={ULTRADIAN_R}
+                fill="none"
+                stroke={sky.glassBorder}
+                strokeWidth="2.5"
+                opacity={0.7}
+              />
+              {ultradianArcPath && (
+                <path
+                  d={ultradianArcPath}
+                  fill="none"
+                  stroke={ultradian.session.mode === 'rest' ? '#5FA47C' : activeColor}
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+              )}
+            </g>
+          )}
 
           {/* Continuously moving current-time radial pointer & celestial orb */}
           <g
@@ -453,107 +700,155 @@ export function RhythmDial({
           className="dial-center-overlay"
           onClick={handleCenterTap}
           aria-label={
-            isInspectingOther
+            inspectedGate || isInspectingOther
               ? 'Return to live current phase'
               : 'Tap to reveal or hide regular clock time'
           }
         >
-          {/* Subtle top badge when inspecting another phase or previewing */}
-          {isInspectingOther && (
-            <span className="center-status-tag">
-              {displayPhase.status === 'completed' ? 'Completed' : 'Upcoming'} · Tap for Now
-            </span>
-          )}
-
-          {/* Phase Emoji & Title */}
-          <div className="center-phase-header">
-            <span className="center-phase-emoji" aria-hidden="true">
-              {displayPhase.emoji}
-            </span>
-            <h1 className="center-phase-name">{displayPhase.name}</h1>
-          </div>
-
-          {/* Primary Countdown or Duration */}
-          <div className="center-countdown-block">
-            <span className="center-countdown-value">
-              {isInspectingOther
-                ? formatDuration(displayPhase.durationMin, true)
-                : countdown.primary}
-            </span>
-            <span className="center-countdown-label">
-              {isInspectingOther
-                ? showClockNumbers
-                  ? `${formatClockTime(displayPhase.startMin, use24HourFormat)} – ${formatClockTime(displayPhase.endMin, use24HourFormat)}`
-                  : 'phase window'
-                : 'remaining'}
-            </span>
-          </div>
-
-          {/* Tactile 10-segment progress indicator (▰▰▰▰▰▰▱▱▱▱) */}
-          <div
-            className="center-segments"
-            role="progressbar"
-            aria-valuenow={Math.round(displayPhase.progress * 100)}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label="Current phase completion"
-          >
-            {Array.from({ length: SEGMENTS_COUNT }, (_, idx) => {
-              const isFilled = idx < filledSegments;
-              return (
+          {inspectedGate ? (
+            <>
+              <span className="center-status-tag">
+                Estimated Biological Gate
+              </span>
+              <div className="center-phase-header">
                 <span
-                  key={idx}
-                  className={`segment-pill ${isFilled ? 'is-filled' : ''}`}
-                  style={isFilled ? { backgroundColor: activeColor } : undefined}
+                  className="gate-dot-inline"
+                  style={{ backgroundColor: inspectedGate.color }}
+                  aria-hidden="true"
                 />
-              );
-            })}
-          </div>
+                <h1 className="center-phase-name">{inspectedGate.shortLabel}</h1>
+              </div>
+              <div className="center-countdown-block">
+                <span className="center-countdown-value center-countdown-value--gate">
+                  {formatClockTime(inspectedGate.minuteOfDay, use24HourFormat)}
+                </span>
+                <span className="center-countdown-label">
+                  {inspectedGate.status === 'active'
+                    ? 'active window now'
+                    : inspectedGate.status === 'passed'
+                      ? 'passed today'
+                      : `in ${formatDuration(inspectedGate.minutesUntil)}`}
+                </span>
+              </div>
+              <p className="center-prompt">{inspectedGate.scienceNote}</p>
+            </>
+          ) : (
+            <>
+              {/* Subtle top badge when inspecting another phase or active ultradian wave */}
+              {isInspectingOther ? (
+                <span className="center-status-tag">
+                  {displayPhase.status === 'completed' ? 'Completed' : 'Upcoming'}
+                </span>
+              ) : ultradian.session ? (
+                <span className="center-status-tag center-status-tag--wave">
+                  {ultradian.isComplete
+                    ? ultradian.session.mode === 'focus'
+                      ? 'Wave done · Rest 15m'
+                      : 'Rest complete'
+                    : `${ultradian.session.mode === 'focus' ? 'Flow' : 'Rest'} · ${formatMmSs(ultradian.remainingSec)}`}
+                </span>
+              ) : null}
 
-          {/* Action Prompt */}
-          <p className="center-prompt">{displayPhase.prompt}</p>
+              {/* Bespoke Horology Phase Glyph & Title */}
+              <div className="center-phase-header">
+                <span className="center-phase-glyph" style={{ color: activeColor }}>
+                  <PhaseGlyph category={displayPhase.category} size={18} />
+                </span>
+                <h1 className="center-phase-name">{displayPhase.name}</h1>
+              </div>
 
-          {/* Next Phase */}
-          <div className="center-next">
-            <span className="center-next-arrow">Next →</span>
-            <span className="center-next-name">{nextPhaseForDisplay.name}</span>
-          </div>
+              {/* Primary Countdown or Duration */}
+              <div className="center-countdown-block">
+                <span className="center-countdown-value">
+                  {isInspectingOther
+                    ? formatDuration(displayPhase.durationMin, true)
+                    : countdown.primary}
+                </span>
+                <span className="center-countdown-label">
+                  {isInspectingOther
+                    ? showClockNumbers
+                      ? `${formatClockTime(displayPhase.startMin, use24HourFormat)} – ${formatClockTime(displayPhase.endMin, use24HourFormat)}`
+                      : 'phase window'
+                    : 'remaining'}
+                </span>
+              </div>
 
-          {/* Conventional wall-clock time (hidden by default; fades in on tap or toggle) */}
-          <div
-            className={`center-clock-peek ${shouldShowWallClock ? 'is-visible' : ''}`}
-            aria-live="polite"
-          >
-            <span>{formattedWallTime}</span>
-            {isSimulating && <span className="peek-sim-dot">Preview</span>}
-          </div>
+              {/* Tactile 10-segment progress indicator */}
+              <div
+                className="center-segments"
+                role="progressbar"
+                aria-valuenow={Math.round(displayPhase.progress * 100)}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label="Current phase completion"
+              >
+                {Array.from({ length: SEGMENTS_COUNT }, (_, idx) => {
+                  const isFilled = idx < filledSegments;
+                  return (
+                    <span
+                      key={idx}
+                      className={`segment-pill ${isFilled ? 'is-filled' : ''}`}
+                      style={isFilled ? { backgroundColor: activeColor } : undefined}
+                    />
+                  );
+                })}
+              </div>
+
+              {/* Action / Adaptive Bio Prompt */}
+              <p className="center-prompt">{centerPromptText}</p>
+
+              {/* Next Phase + Quiet Biological State Tag */}
+              <div className="center-next">
+                <span className="center-next-arrow">Next →</span>
+                <span className="center-next-name">{nextPhaseForDisplay.name}</span>
+              </div>
+
+              {/* Conventional wall-clock time (hidden by default; fades in on tap or toggle) */}
+              <div
+                className={`center-clock-peek ${shouldShowWallClock ? 'is-visible' : ''}`}
+                aria-live="polite"
+              >
+                <span>{formattedWallTime}</span>
+                {isSimulating && <span className="peek-sim-dot">Preview</span>}
+              </div>
+            </>
+          )}
         </button>
       </div>
 
-      {/* Wake / Sleep Horizon Readout */}
-      <div className="horizon-metrics" aria-label="Waking and sleep horizon">
+      {/* Wake / Sleep Horizon & Biological State Readout */}
+      <div className="horizon-metrics" aria-label="Waking horizon and biological state">
         {snapshot.isAwake ? (
           <>
             <div className="horizon-metric">
-              <span className="horizon-emoji" aria-hidden="true">☀️</span>
+              <SunDotIcon size={14} className="horizon-icon horizon-icon--sun" />
               <span className="horizon-value">
                 {formatDuration(snapshot.minutesSinceWaking)}
               </span>
-              <span className="horizon-label">since waking</span>
+              <span className="horizon-label">awake</span>
             </div>
             <span className="horizon-divider" aria-hidden="true" />
             <div className="horizon-metric">
-              <span className="horizon-emoji" aria-hidden="true">🌙</span>
+              <MoonDotIcon size={14} className="horizon-icon horizon-icon--moon" />
               <span className="horizon-value">
                 {formatDuration(snapshot.minutesUntilSleep)}
               </span>
-              <span className="horizon-label">until sleep</span>
+              <span className="horizon-label">to sleep</span>
+            </div>
+            <span className="horizon-divider horizon-divider--bio" aria-hidden="true" />
+            <div className="horizon-metric horizon-metric--bio">
+              <span
+                className="horizon-bio-dot"
+                style={{ backgroundColor: activeColor }}
+                aria-hidden="true"
+              />
+              <span className="horizon-bio-state">{bio.stateLabel}</span>
             </div>
           </>
         ) : (
           <>
             <div className="horizon-metric">
-              <span className="horizon-emoji" aria-hidden="true">🌙</span>
+              <MoonDotIcon size={14} className="horizon-icon horizon-icon--moon" />
               <span className="horizon-value">
                 {formatDuration(snapshot.minutesAsleep)}
               </span>
@@ -561,7 +856,7 @@ export function RhythmDial({
             </div>
             <span className="horizon-divider" aria-hidden="true" />
             <div className="horizon-metric">
-              <span className="horizon-emoji" aria-hidden="true">☀️</span>
+              <SunDotIcon size={14} className="horizon-icon horizon-icon--sun" />
               <span className="horizon-value">
                 {formatDuration(snapshot.minutesUntilWake)}
               </span>

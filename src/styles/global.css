@@ -352,11 +352,11 @@ select {
   transition: transform 0.2s linear;
 }
 
-/* Centered Face Typography */
+/* Centered Face Typography (strictly inscribed inside FACE_R = 152) */
 .dial-center-overlay {
   position: absolute;
-  width: 56%;
-  height: 56%;
+  width: 50%;
+  height: 50%;
   border-radius: 50%;
   border: none;
   background: transparent;
@@ -366,8 +366,8 @@ select {
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 12px 16px;
-  gap: 7px;
+  padding: 10px 12px;
+  gap: 5px;
   color: var(--text-primary);
   transition: transform 0.25s var(--ease-apple);
 }
@@ -377,22 +377,23 @@ select {
 }
 
 .center-status-tag {
-  font-size: 0.64rem;
-  font-weight: 600;
+  font-size: 0.59rem;
+  font-weight: 620;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-secondary);
-  padding: 3px 9px;
+  padding: 2px 8px;
   border-radius: var(--radius-pill);
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
+  white-space: nowrap;
 }
 
 .center-phase-header {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 6px;
 }
 
 .center-phase-emoji {
@@ -402,9 +403,9 @@ select {
 
 .center-phase-name {
   font-family: var(--font-display);
-  font-size: clamp(0.76rem, 1.75vw, 0.96rem);
+  font-size: clamp(0.72rem, 1.6vw, 0.92rem);
   font-weight: 650;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--text-primary);
 }
@@ -418,16 +419,16 @@ select {
 
 .center-countdown-value {
   font-family: var(--font-display);
-  font-size: clamp(1.9rem, 5.2vw, 3.05rem);
+  font-size: clamp(1.68rem, 4.7vw, 2.8rem);
   font-weight: 300;
   letter-spacing: -0.03em;
-  line-height: 1.05;
+  line-height: 1.04;
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
 }
 
 .center-countdown-label {
-  font-size: clamp(0.68rem, 1.45vw, 0.78rem);
+  font-size: clamp(0.64rem, 1.35vw, 0.74rem);
   font-weight: 450;
   letter-spacing: 0.06em;
   color: var(--text-muted);
@@ -438,13 +439,13 @@ select {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  margin: 2px 0;
+  gap: 3.5px;
+  margin: 1px 0;
 }
 
 .segment-pill {
-  width: clamp(10px, 2vw, 14px);
-  height: 4.5px;
+  width: clamp(9px, 1.8vw, 13px);
+  height: 4px;
   border-radius: 3px;
   background: var(--glass-border);
   transition: background-color 0.45s ease, transform 0.35s var(--ease-apple);
@@ -455,10 +456,10 @@ select {
 }
 
 .center-prompt {
-  font-size: clamp(0.74rem, 1.55vw, 0.87rem);
-  line-height: 1.4;
+  font-size: clamp(0.68rem, 1.4vw, 0.82rem);
+  line-height: 1.36;
   color: var(--text-secondary);
-  max-width: 230px;
+  max-width: 196px;
   font-weight: 420;
 }
 
@@ -1966,13 +1967,14 @@ kbd {
   }
 
   .dial-center-overlay {
-    width: 58%;
-    height: 58%;
-    gap: 5px;
+    width: 51%;
+    height: 51%;
+    gap: 3.5px;
+    padding: 8px 10px;
   }
 
   .center-prompt {
-    max-width: 185px;
+    max-width: 158px;
   }
 
   .horizon-metrics {
@@ -2005,6 +2007,451 @@ kbd {
   .dock-btn--keep-label .dock-btn-label {
     display: inline;
   }
+
+  .horizon-divider--bio,
+  .horizon-metric--bio {
+    display: none;
+  }
+}
+
+/* ===========================
+   Biophysical Dial, Coherent Breath & PulseDock
+   =========================== */
+.bio-gate-jewel {
+  cursor: pointer;
+}
+
+.dial-breath-halo {
+  transform-origin: 280px 280px;
+  animation: coherentBreath 10s ease-in-out infinite;
+}
+
+@keyframes coherentBreath {
+  0%,
+  100% {
+    opacity: 0.1;
+    stroke-width: 1.5;
+  }
+  40% {
+    opacity: 0.42;
+    stroke-width: 4;
+  }
+}
+
+.center-phase-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gate-dot-inline {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.center-countdown-value--gate {
+  font-size: clamp(1.35rem, 3.6vw, 2rem);
+}
+
+.center-status-tag--wave {
+  font-variant-numeric: tabular-nums;
+}
+
+.horizon-icon {
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.horizon-icon--sun {
+  color: #e5a832;
+}
+
+.horizon-icon--moon {
+  color: #7d92c4;
+}
+
+.horizon-bio-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.horizon-bio-state {
+  font-size: 0.78rem;
+  font-weight: 520;
+  color: var(--text-secondary);
+}
+
+/* PulseDock — Floating Glass Popover anchored cleanly above Control Dock */
+.pulse-dock {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 58px);
+  z-index: 28;
+  width: min(calc(100vw - 28px), 440px);
+  padding: 14px 16px;
+  border-radius: 22px;
+  background: var(--sheet-bg);
+  border: 1px solid var(--sheet-border);
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: popoverUp 0.26s var(--ease-apple);
+}
+
+@keyframes popoverUp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.pulse-dock-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pulse-dock-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.pulse-dock-eyebrow {
+  font-size: 0.66rem;
+  font-weight: 680;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+
+.pulse-dock-state {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.pulse-close-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--sheet-surface);
+  color: var(--text-secondary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.pulse-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pulse-row-label {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.pulse-level-group,
+.pulse-sleep-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pulse-chip,
+.pulse-mini-chip {
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border);
+  background: var(--sheet-surface);
+  font-size: 0.75rem;
+  font-weight: 540;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.pulse-mini-chip {
+  padding: 4px 9px;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pulse-chip:hover,
+.pulse-mini-chip:hover {
+  background: var(--glass-hover);
+  color: var(--text-primary);
+}
+
+.pulse-chip.is-selected,
+.pulse-mini-chip.is-selected {
+  background: var(--text-primary);
+  color: var(--bg-solid);
+  border-color: transparent;
+}
+
+.pulse-anchors-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pulse-caffeine-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+
+.pulse-anchor-btn {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border);
+  background: var(--sheet-surface);
+  font-size: 0.74rem;
+  font-weight: 540;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.pulse-anchor-btn:hover {
+  background: var(--glass-hover);
+  color: var(--text-primary);
+}
+
+.pulse-anchor-btn.is-done,
+.pulse-anchor-btn.is-active {
+  border-color: var(--text-primary);
+  color: var(--text-primary);
+  background: var(--glass-hover);
+}
+
+.pulse-undo-btn {
+  width: 30px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border);
+  background: var(--sheet-surface);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.pulse-ultradian-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--glass-border);
+}
+
+.ultradian-live-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ultradian-live-tag {
+  font-size: 0.74rem;
+  font-weight: 560;
+  color: var(--text-secondary);
+}
+
+.ultradian-live-time {
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.ultradian-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pulse-guidance-line {
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+/* Upgraded Biological AwakeDayView Additions */
+.awake-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.awake-bio-pill {
+  font-size: 0.72rem;
+  font-weight: 560;
+  color: var(--text-secondary);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--sheet-surface);
+  border: 1px solid var(--glass-border);
+}
+
+.opportunity-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+}
+
+.awake-bio-panel {
+  padding-top: 16px;
+  border-top: 1px solid var(--glass-border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.awake-model-tag {
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.bio-meters {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.bio-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bio-meter-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.bio-meter-head strong {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.bio-meter-track {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--glass-border);
+  overflow: hidden;
+}
+
+.bio-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.5s var(--ease-apple);
+}
+
+.bio-meter-fill--pressure {
+  background: #8c84c4;
+}
+
+.bio-gates-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.bio-gate-chip {
+  padding: 8px 9px;
+  border-radius: var(--radius-sm);
+  background: var(--sheet-surface);
+  border: 1px solid var(--glass-border);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bio-gate-chip.is-passed {
+  opacity: 0.56;
+}
+
+.bio-gate-chip.is-active {
+  border-color: var(--text-primary);
+}
+
+.bio-gate-chip-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.67rem;
+  color: var(--text-muted);
+}
+
+.bio-gate-chip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.bio-gate-chip strong {
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.bio-footnotes {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.bio-footnote-item {
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.bio-footnote-item strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.bio-footnote-item--muted {
+  color: var(--text-muted);
 }
 
 @media (max-width: 640px) {
@@ -2017,7 +2464,8 @@ kbd {
   .cloud-wisp,
   .sky-star,
   .sky-rain,
-  .spin-slow {
+  .spin-slow,
+  .dial-breath-halo {
     animation: none !important;
   }
 }

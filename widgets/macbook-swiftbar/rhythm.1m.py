@@ -340,10 +340,13 @@ def render_menu():
     print(f"Next → {nxt['name']} | size=12")
     print("---")
 
-    # 3. Awake Day Horizon
+    # 3. Awake Day Horizon & Biological Gates
+    caff_cutoff = int(mod_day(bed_min - 540))
+    dlmo_min = int(mod_day(bed_min - 120))
     if is_awake:
         print(f"☀️ {fmt_dur(since_waking)} since waking · 🌙 {fmt_dur(until_sleep)} until sleep | size=12")
         print(f"Your Awake Day: {awake_pct}% completed | size=12")
+        print(f"☕ Caffeine cutoff {fmt_clock(caff_cutoff)} · 🌆 Melatonin rise {fmt_clock(dlmo_min)} | size=11")
     else:
         print(f"🌙 Nocturnal Recovery · ☀️ {fmt_dur(until_wake)} until waking | size=12")
 

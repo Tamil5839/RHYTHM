@@ -5,23 +5,28 @@ import {
   DialIcon,
   MaximizeIcon,
   PercentIcon,
+  PulseWaveIcon,
   SimulatorIcon,
   SlidersIcon,
   WeatherIcon,
 } from './components/Icons';
 import { LivingSky } from './components/LivingSky';
+import { PulseDock } from './components/PulseDock';
 import { RhythmDial } from './components/RhythmDial';
 import { SettingsSheet } from './components/SettingsSheet';
 import { TimeSimulator } from './components/TimeSimulator';
 import { TransitionToast } from './components/TransitionToast';
 import { WeatherDrawer } from './components/WeatherBar';
 import { buildActiveSchedule } from './data/schedules';
+import { computeBioSnapshot } from './engine/bioEngine';
 import { computeSkyPalette } from './engine/skyEngine';
 import { computeDaySnapshot } from './engine/timeMath';
 import { getCircadianWeatherCue } from './engine/weatherService';
+import { useBioLog } from './hooks/useBioLog';
 import { useClock } from './hooks/useClock';
 import { useNotifications } from './hooks/useNotifications';
 import { useSettings } from './hooks/useSettings';
+import { useUltradian } from './hooks/useUltradian';
 import { useWeather } from './hooks/useWeather';
 
 export function App() {
@@ -35,6 +40,8 @@ export function App() {
   } = useSettings();
 
   const clock = useClock();
+  const bioLog = useBioLog();
+  const ultradian = useUltradian();
 
   const handleLocationResolved = useCallback(
     (loc: typeof settings.location) => {
@@ -47,6 +54,7 @@ export function App() {
 
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isWeatherOpen, setIsWeatherOpen] = useState(false);
+  const [isPulseOpen, setIsPulseOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isAmbientIdle, setIsAmbientIdle] = useState(false);
   const idleTimerRef = useRef<number | null>(null);
@@ -68,6 +76,29 @@ export function App() {
         schedule.bedMin,
       ),
     [schedule.phases, schedule.wakeMin, schedule.bedMin, clock.nowMin, clock.nowSeconds],
+  );
+
+  // Compute biophysical state (Borbély Process C + Process S, biological gates, caffeine clearance, personal kernel)
+  const bio = useMemo(
+    () =>
+      computeBioSnapshot(
+        clock.nowMin,
+        schedule.wakeMin,
+        schedule.bedMin,
+        weatherState.solarTimes,
+        weatherState.weather,
+        bioLog.bioStore,
+        settings.use24HourFormat,
+      ),
+    [
+      clock.nowMin,
+      schedule.wakeMin,
+      schedule.bedMin,
+      weatherState.solarTimes,
+      weatherState.weather,
+      bioLog.bioStore,
+      settings.use24HourFormat,
+    ],
   );
 
   // Continuous solar + weather sky atmosphere
@@ -131,13 +162,13 @@ export function App() {
         await document.exitFullscreen();
       }
     } catch {
-      // Safari on iOS doesn't support Fullscreen API (uses Add to Home Screen standalone mode)
+      // Safari on iOS uses Add to Home Screen standalone mode instead of Fullscreen API
     }
   }, []);
 
   // Auto-fade chrome during MacBook fullscreen ambient display when pointer rests
   const canFadeAmbientChrome =
-    isFullscreen && !isSettingsOpen && !isWeatherOpen && !clock.isSimulating;
+    isFullscreen && !isSettingsOpen && !isWeatherOpen && !isPulseOpen && !clock.isSimulating;
 
   useEffect(() => {
     if (!canFadeAmbientChrome) {
@@ -192,6 +223,7 @@ export function App() {
       if (e.key === 'Escape') {
         setIsSettingsOpen(false);
         setIsWeatherOpen(false);
+        setIsPulseOpen(false);
         return;
       }
 
@@ -204,7 +236,11 @@ export function App() {
         updateSettings({
           activeView: settings.activeView === 'clock' ? 'awake' : 'clock',
         });
+      } else if (key === 'p') {
+        if (clock.isSimulating) clock.resetToLive();
+        setIsPulseOpen((v) => !v);
       } else if (key === 's') {
+        setIsPulseOpen(false);
         if (clock.isSimulating) clock.resetToLive();
         else clock.startSimulation();
       } else if (key === 'w') {
@@ -323,9 +359,12 @@ export function App() {
         {settings.activeView === 'clock' ? (
           <RhythmDial
             snapshot={snapshot}
+            bio={bio}
+            ultradian={ultradian}
             sky={sky}
             solarTimes={weatherState.solarTimes}
             showClockNumbers={settings.showClockNumbers}
+            showBioWave={settings.showBioWave}
             use24HourFormat={settings.use24HourFormat}
             weatherCue={weatherCue}
             isSimulating={clock.isSimulating}
@@ -333,14 +372,32 @@ export function App() {
         ) : (
           <AwakeDayView
             snapshot={snapshot}
+            bio={bio}
             sky={sky}
+            use24HourFormat={settings.use24HourFormat}
             onSwitchToDial={() => updateSettings({ activeView: 'clock' })}
           />
         )}
       </main>
 
-      {/* Minimal Bottom Chrome + Optional 24h Simulator */}
+      {/* Minimal Bottom Chrome + Optional Pulse Dock or 24h Simulator */}
       <footer className="bottom-chrome">
+        {isPulseOpen && !clock.isSimulating && (
+          <PulseDock
+            bio={bio}
+            bioStore={bioLog.bioStore}
+            ultradian={ultradian}
+            nowMin={clock.nowMin}
+            use24HourFormat={settings.use24HourFormat}
+            onLogEnergy={(level) => bioLog.logEnergy(level, clock.nowMin)}
+            onToggleMorningLight={bioLog.toggleMorningLight}
+            onLogCaffeine={() => bioLog.logCaffeine(clock.nowMin)}
+            onUndoCaffeine={bioLog.undoLastCaffeine}
+            onSetSleepHours={bioLog.setLastNightSleep}
+            onClose={() => setIsPulseOpen(false)}
+          />
+        )}
+
         {clock.isSimulating && (
           <TimeSimulator
             nowMin={clock.nowMin}
@@ -378,10 +435,27 @@ export function App() {
             aria-pressed={settings.activeView === 'awake'}
           >
             <PercentIcon size={15} />
-            <span className="dock-btn-label">Awake %</span>
+            <span className="dock-btn-label">Day %</span>
           </button>
 
           <span className="dock-divider" aria-hidden="true" />
+
+          <button
+            type="button"
+            id="toggle-pulse-btn"
+            className={`dock-btn dock-btn--icon ${
+              isPulseOpen || Boolean(ultradian.session) ? 'is-active' : ''
+            }`}
+            onClick={() => {
+              if (clock.isSimulating) clock.resetToLive();
+              setIsPulseOpen((v) => !v);
+            }}
+            aria-pressed={isPulseOpen}
+            aria-label="Body pulse check-in and 90-minute ultradian focus wave"
+            title="Body Pulse & 90m Ultradian Flow (P)"
+          >
+            <PulseWaveIcon size={16} />
+          </button>
 
           <button
             type="button"
@@ -414,6 +488,7 @@ export function App() {
               clock.isSimulating ? 'is-active' : ''
             }`}
             onClick={() => {
+              setIsPulseOpen(false);
               if (clock.isSimulating) clock.resetToLive();
               else clock.startSimulation();
             }}
@@ -485,7 +560,11 @@ export function App() {
         onUpdatePhaseOverride={updatePhaseOverride}
         onResetPhaseOverrides={resetPhaseOverrides}
         onRecordWokeUpNow={() => recordWokeUpNow(clock.nowMin)}
-        onResetAll={resetAllSettings}
+        onResetAll={() => {
+          resetAllSettings();
+          bioLog.clearBioHistory();
+          ultradian.stop();
+        }}
       />
     </div>
   );

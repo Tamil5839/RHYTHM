@@ -317,6 +317,26 @@ export function SettingsSheet({
 
               <div className="toggle-row">
                 <div>
+                  <span className="toggle-title">Living biological energy curve</span>
+                  <span className="toggle-desc">
+                    Weave estimated alertness wave &amp; biological gates into the dial
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={settings.showBioWave}
+                  className={`ios-switch ${settings.showBioWave ? 'is-on' : ''}`}
+                  onClick={() =>
+                    onUpdate({ showBioWave: !settings.showBioWave })
+                  }
+                >
+                  <span className="ios-switch-thumb" />
+                </button>
+              </div>
+
+              <div className="toggle-row">
+                <div>
                   <span className="toggle-title">24-hour time format</span>
                   <span className="toggle-desc">Used when time is revealed</span>
                 </div>
@@ -532,7 +552,7 @@ export function SettingsSheet({
               </div>
             </div>
             <p className="shortcuts-line">
-              MacBook shortcuts: <kbd>T</kbd> time · <kbd>L</kbd> awake % · <kbd>S</kbd> 24h preview · <kbd>W</kbd> weather · <kbd>F</kbd> ambient · <kbd>,</kbd> settings
+              MacBook shortcuts: <kbd>P</kbd> pulse · <kbd>T</kbd> time · <kbd>L</kbd> awake % · <kbd>S</kbd> 24h preview · <kbd>W</kbd> weather · <kbd>F</kbd> ambient · <kbd>,</kbd> settings
             </p>
           </div>
 

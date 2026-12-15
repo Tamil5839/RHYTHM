@@ -1,8 +1,155 @@
-import type { WeatherData } from '../types/rhythm';
+import type { PhaseCategory, WeatherData } from '../types/rhythm';
 
 interface IconProps {
   size?: number;
   className?: string;
+}
+
+/**
+ * Bespoke precision hairline horology glyphs replacing platform emojis on the watch face.
+ * Ensures museum-grade visual consistency across iPhone, MacBook, and every OS.
+ */
+export function PhaseGlyph({
+  category,
+  size = 18,
+  className,
+}: {
+  category: PhaseCategory;
+  size?: number;
+  className?: string;
+}) {
+  switch (category) {
+    case 'wake':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <path d="M4 16.5h16" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" />
+          <path d="M7.5 16.5a4.5 4.5 0 0 1 9 0" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" />
+          <path d="M12 6.5v2.2M6.4 9.5l1.5 1.5M17.6 9.5l-1.5 1.5" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" />
+        </svg>
+      );
+    case 'focus':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <circle cx="12" cy="12" r="7.5" stroke="currentColor" strokeWidth="1.6" />
+          <circle cx="12" cy="12" r="2.6" stroke="currentColor" strokeWidth="1.6" />
+          <path d="M12 2.8v2.2M12 19v2.2M2.8 12h2.2M19 12h2.2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      );
+    case 'recharge':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <path
+            d="M6 18.5C6 11 11.5 5.5 19 5.5c0 7.5-5.5 13-13 13Z"
+            stroke="currentColor"
+            strokeWidth="1.65"
+            strokeLinejoin="round"
+          />
+          <path d="M6 18.5c2.8-2.8 5.8-5.5 9.5-7.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      );
+    case 'movement':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <path
+            d="M3.5 13h4l2.4-6.5 4.2 11 2.4-4.5h4"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    case 'personal':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <path d="M4 15.5h16" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M8 15.5a4 4 0 0 1 8 0" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" />
+          <path d="M7 19h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.6" />
+        </svg>
+      );
+    case 'winddown':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <path
+            d="M4.5 7.5c2.5-.8 5.2-.3 7.5 1.3 2.3-1.6 5-2.1 7.5-1.3v10.2c-2.5-.8-5.2-.3-7.5 1.3-2.3-1.6-5-2.1-7.5-1.3V7.5Z"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          <path d="M12 8.8v10.2" stroke="currentColor" strokeWidth="1.4" opacity="0.65" />
+        </svg>
+      );
+    case 'sleep':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <path
+            d="M18.8 14.4A7.2 7.2 0 0 1 9.6 5.2a7.5 7.5 0 1 0 9.2 9.2Z"
+            stroke="currentColor"
+            strokeWidth="1.65"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx="17.2" cy="6.8" r="1" fill="currentColor" />
+        </svg>
+      );
+  }
+}
+
+export function PulseWaveIcon({ size = 16, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M3 12c2.2 0 2.8-5.5 5-5.5s2.8 11 5 11 2.8-8 5-8 1.8 2.5 3 2.5"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function CoffeeIcon({ size = 15, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V9Z"
+        stroke="currentColor"
+        strokeWidth="1.65"
+        strokeLinejoin="round"
+      />
+      <path d="M16 10.5h2a2.2 2.2 0 0 1 0 4.4h-2" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" />
+      <path d="M8.5 5.2c0 1 .7 1.3.7 2.1M12.2 5.2c0 1 .7 1.3.7 2.1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function SunDotIcon({ size = 14, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.7" />
+      <path
+        d="M12 3.5v2M12 18.5v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3.5 12h2M18.5 12h2M5.6 18.4L7 17M17 7l1.4-1.4"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function MoonDotIcon({ size = 14, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M19 14.3A7.3 7.3 0 0 1 9.7 5a7.5 7.5 0 1 0 9.3 9.3Z"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
 }
 
 export function WeatherIcon({
