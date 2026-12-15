@@ -450,11 +450,11 @@ export function SettingsSheet({
 
             <div className="widget-setup-card">
               <div className="widget-setup-head">
-                <span className="install-device">iPhone · Lock & Home Screen</span>
-                <span className="mode-card-badge">via Scriptable (Free)</span>
+                <span className="install-device">iPhone · Full Biological Widgets</span>
+                <span className="mode-card-badge">Scriptable v2 · Free</span>
               </div>
               <p className="widget-setup-steps">
-                1. Install <strong>Scriptable</strong> from the App Store · 2. Tap <strong>+</strong> and paste the script below (name it <strong>RHYTHM</strong>) · 3. Long-press Home or Lock Screen → <strong>+</strong> → <strong>Scriptable</strong> → pick <strong>RHYTHM</strong>.
+                Includes Lock Screen (Inline, Circular, Rectangular) &amp; Home Screen (Small, Medium, Large) with the living biological curve, 3 gate jewels &amp; live weather. Tip: set widget Parameter to <strong>awake</strong> for a Smart Stack Awake Day % card (native Xcode project also in <code>apple/</code>).
               </p>
               <button
                 type="button"
