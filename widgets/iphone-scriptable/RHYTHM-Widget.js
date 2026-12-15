@@ -1203,17 +1203,19 @@ function renderLargeAtlasCanvas(cfg, snap, solar, weather, theme) {
     dc.fillEllipse(new Rect(nx - 2.8, ny - 2.8, 5.6, 5.6));
   }
 
-  // 3 Biological Gates anchored neatly along bottom of tide card
+  // 3 Biological Gates anchored neatly along bottom of tide card (proportional widths for iOS SF Pro)
   const gateY = gTop + 84;
-  const gColW = (pw - 24) / 3;
+  const gateFracs = [0.29, 0.34, 0.37];
+  let gCursorX = plotX;
   snap.bio.gates.forEach((g, idx) => {
-    const gx = plotX + idx * gColW;
+    const colW = (plotW + 4) * (gateFracs[idx] || 0.33);
     dc.setFillColor(new Color(g.color, g.passed ? 0.45 : 0.96));
-    dc.fillEllipse(new Rect(gx, gateY + 3, 5.5, 5.5));
+    dc.fillEllipse(new Rect(gCursorX, gateY + 2.6, 5, 5));
     dc.setTextAlignedLeft();
-    dc.setFont(Font.mediumSystemFont(9));
+    dc.setFont(Font.mediumSystemFont(8.3));
     dc.setTextColor(new Color(theme.sub, g.passed ? 0.55 : 0.95));
-    dc.drawTextInRect(`${g.short} ${fmtClock(g.min, cfg.use24Hour)}`, new Rect(gx + 8, gateY, gColW - 10, 12));
+    dc.drawTextInRect(`${g.short} ${fmtClock(g.min, cfg.use24Hour)}`, new Rect(gCursorX + 7, gateY, colW - 8, 12));
+    gCursorX += colW;
   });
 
   // BAND 3: Awake Day % + 3-Column Remaining Opportunities + Quiet Horizon Note
@@ -1303,16 +1305,19 @@ function buildWidget(cfg, snap, solar, weather) {
     const t1 = widget.addText(`${snap.active.name.toUpperCase()} · ${fmtDur(Math.ceil(snap.active.remaining))}`);
     t1.font = Font.boldSystemFont(11.5);
     t1.lineLimit = 1;
+    t1.minimumScaleFactor = 0.82;
 
-    const t2 = widget.addText(`${progressFilament(snap.active.progress, 8)}  ${snap.bio.state}`);
+    const t2 = widget.addText(`${progressFilament(snap.active.progress, 6)} ${snap.bio.state}`);
     t2.font = Font.mediumSystemFont(10.5);
     t2.textOpacity = 0.88;
     t2.lineLimit = 1;
+    t2.minimumScaleFactor = 0.78;
 
     const t3 = widget.addText(snap.nextInflection);
     t3.font = Font.regularSystemFont(10);
     t3.textOpacity = 0.74;
     t3.lineLimit = 1;
+    t3.minimumScaleFactor = 0.82;
     return widget;
   }
 

@@ -83,7 +83,7 @@ struct SegmentedCapsulesView: View {
     let progress: Double
     let activeColor: Color
     let trackColor: Color
-    let segments: Int = 10
+    var segments: Int = 10
 
     var body: some View {
         let filled = max(1, min(segments, Int((progress * Double(segments)).rounded())))
@@ -189,19 +189,22 @@ struct RhythmClockWidgetView: View {
                         Text("\(snap.activePhase.def.name.uppercased()) · \(RhythmBioEngine.formatDuration(ceil(snap.activePhase.remainingMin)))")
                             .font(.system(size: 11, weight: .bold))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.82)
                     }
-                    HStack(spacing: 6) {
-                        SegmentedCapsulesView(progress: snap.activePhase.progress, activeColor: .primary, trackColor: .primary)
-                            .frame(width: 58)
+                    HStack(spacing: 5) {
+                        SegmentedCapsulesView(progress: snap.activePhase.progress, activeColor: .primary, trackColor: .primary, segments: 6)
+                            .frame(width: 44)
                             .widgetAccentable()
                         Text(snap.bioStateLabel)
                             .font(.system(size: 10.5, weight: .medium))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.78)
                     }
                     Text(snap.nextInflection)
                         .font(.system(size: 10))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.82)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -395,10 +398,11 @@ struct RhythmClockWidgetView: View {
                                         .fill(Color(hex: gate.hex, opacity: gate.isPassed ? 0.45 : 0.96))
                                         .frame(width: 5.5, height: 5.5)
                                     Text("\(gate.label) \(RhythmBioEngine.formatClockTime(Double(gate.minuteOfDay), use24Hour: entry.prefs.use24Hour))")
-                                        .font(.system(size: 8.8, weight: .medium))
+                                        .font(.system(size: 8.5, weight: .medium))
                                         .monospacedDigit()
                                         .foregroundStyle(theme.secondary.opacity(gate.isPassed ? 0.58 : 0.96))
                                         .lineLimit(1)
+                                        .minimumScaleFactor(0.8)
                                 }
                                 if gate.id != snap.gates.last?.id { Spacer(minLength: 2) }
                             }
